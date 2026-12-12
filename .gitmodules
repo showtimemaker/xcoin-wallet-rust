@@ -1,0 +1,3 @@
+[submodule "xcoin-crypto"]
+	path = xcoin-crypto
+	url = https://github.com/showtimemaker/xcoin-crypto.git
