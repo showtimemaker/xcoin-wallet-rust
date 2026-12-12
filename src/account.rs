@@ -6,6 +6,16 @@ use num_traits::Num;
 
 use crate::error::CoreError;
 
+/// How many bits an account index may occupy. Derivation encodes an index in a
+/// 4-byte form below 2^32 and a 256-byte form above it; 2048 bits is the widest
+/// value that form can still hold.
+pub const MAX_INDEX_BITS: u32 = 2048;
+
+/// The largest account index that [`AccountIndex::from_biguint`] accepts.
+pub fn max_account_index() -> BigUint {
+    (BigUint::from(1u8) << MAX_INDEX_BITS) - BigUint::from(1u8)
+}
+
 #[derive(Clone, PartialEq, Eq)]
 pub struct AccountIndex {
     value: BigUint,
@@ -47,11 +57,10 @@ impl AccountIndex {
     }
 
     fn from_biguint(value: BigUint) -> Result<Self, CoreError> {
-        let max = (BigUint::from(1u8) << 2048) - BigUint::from(1u8);
-        if value > max {
-            return Err(CoreError::InvalidAccountIndex(
-                "account index exceeds 2^256 - 1".to_string(),
-            ));
+        if value > max_account_index() {
+            return Err(CoreError::InvalidAccountIndex(format!(
+                "account index exceeds 2^{MAX_INDEX_BITS} - 1"
+            )));
         }
         Ok(AccountIndex { value })
     }
@@ -137,5 +146,21 @@ mod tests {
     fn index_rejects_above_2048_bit_limit() {
         let too_big = format!("0x1{}", "00".repeat(256));
         assert!(AccountIndex::parse(&too_big).is_err());
+    }
+
+    #[test]
+    fn index_accepts_the_top_of_the_range_and_rejects_one_above() {
+        let max = max_account_index();
+        assert!(AccountIndex::from_biguint(max.clone()).is_ok());
+        assert!(AccountIndex::from_biguint(max + BigUint::from(1u8)).is_err());
+    }
+
+    #[test]
+    fn index_rejection_message_names_the_real_bound() {
+        let error = AccountIndex::parse(&format!("0x1{}", "0".repeat(2049))).unwrap_err();
+        assert!(
+            error.to_string().contains("2^2048 - 1"),
+            "the message must name the bound that is actually enforced, got: {error}"
+        );
     }
 }
