@@ -99,21 +99,6 @@ cargo build --release
 
 Tests cover account encoding, address vectors, wallet formats, transaction signing, coin selection, card protocols, and cryptography FFI.
 
-## CI and releases
-
-[![CI](https://github.com/showtimemaker/xcoin-wallet-rust/actions/workflows/ci.yml/badge.svg)](https://github.com/showtimemaker/xcoin-wallet-rust/actions/workflows/ci.yml)
-
-CI runs formatting, tests, and Clippy on Linux, macOS, and Windows. Pushes to `main` and pull requests trigger the test workflow.
-
-To publish a GitHub release, use a tag matching the crate version in `Cargo.toml`:
-
-```bash
-git tag v0.2.0
-git push origin v0.2.0
-```
-
-The release workflow verifies the tag, runs tests and Clippy, packages the crate, and attaches both the `.crate` artifact and its SHA-256 checksum to the GitHub release.
-
 ## Security notes
 
 - `Seed`, wallet secrets, card factors, and RPC passwords use zeroization or zeroizing containers
